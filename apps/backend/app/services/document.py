@@ -48,6 +48,8 @@ class DocumentService:
         content_type: str,
         data: bytes,
         project_id: uuid.UUID | None = None,
+        visibility: str = "public",
+        uploaded_by: uuid.UUID | None = None,
     ) -> Document:
         if content_type not in ALLOWED_CONTENT_TYPES:
             raise UnsupportedMediaTypeError(
@@ -69,6 +71,8 @@ class DocumentService:
             storage_key=storage_key,
             status=DocumentStatus.UPLOADED.value,
             project_id=project_id,
+            visibility=visibility,
+            uploaded_by=uploaded_by,
         )
         return await self.repo.add(document)
 

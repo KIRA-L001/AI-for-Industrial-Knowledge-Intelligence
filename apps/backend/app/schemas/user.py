@@ -18,5 +18,6 @@ class UserOut(BaseModel):
     full_name: str
     role: str
     is_active: bool
+    is_verified: bool
     organization_id: uuid.UUID
     created_at: datetime

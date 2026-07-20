@@ -5,30 +5,33 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { useChat, type Citation } from "@/lib/hooks/use-copilot";
+import { useKira, type Citation } from "@/lib/hooks/use-copilot";
 
 interface Props {
-  agent: string;
   title: string;
   description: string;
   placeholder: string;
 }
 
-/** A focused single-agent Q&A console reused by the maintenance/compliance/RCA pages. */
-export function AgentConsole({ agent, title, description, placeholder }: Props) {
-  const chat = useChat();
+/** A focused KIRA console (no agent selector — KIRA decides tools internally). */
+export function AgentConsole({ title, description, placeholder }: Props) {
+  const kira = useKira();
   const [input, setInput] = useState("");
   const [answer, setAnswer] = useState<string | null>(null);
   const [confidence, setConfidence] = useState<number | null>(null);
+  const [confidenceLabel, setConfidenceLabel] = useState<string | null>(null);
+  const [resources, setResources] = useState<string[]>([]);
   const [citations, setCitations] = useState<Citation[]>([]);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     const text = input.trim();
-    if (!text || chat.isPending) return;
-    const res = await chat.mutateAsync({ message: text, agent, history: [] });
+    if (!text || kira.isPending) return;
+    const res = await kira.mutateAsync({ message: text, history: [] });
     setAnswer(res.answer);
     setConfidence(res.confidence);
+    setConfidenceLabel(res.confidence_label);
+    setResources(res.resources);
     setCitations(res.citations);
   }
 
@@ -40,18 +43,28 @@ export function AgentConsole({ agent, title, description, placeholder }: Props) 
       </div>
       <form onSubmit={onSubmit} className="flex gap-2">
         <Input value={input} onChange={(e) => setInput(e.target.value)} placeholder={placeholder} />
-        <Button type="submit" disabled={chat.isPending || !input.trim()}>
-          {chat.isPending ? "Analyzing…" : "Ask"}
+        <Button type="submit" disabled={kira.isPending || !input.trim()}>
+          {kira.isPending ? "Thinking…" : "Ask"}
         </Button>
       </form>
       {answer && (
         <Card>
           <CardContent className="space-y-3 pt-6">
-            {confidence !== null && (
-              <span className="rounded bg-primary/10 px-2 py-0.5 text-xs text-primary">
-                Confidence {Math.round(confidence * 100)}%
-              </span>
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+              {confidenceLabel && (
+                <span className="rounded bg-primary/10 px-2 py-0.5 text-xs text-primary">
+                  {confidenceLabel} confidence ({Math.round((confidence ?? 0) * 100)}%)
+                </span>
+              )}
+              {resources.map((r) => (
+                <span
+                  key={r}
+                  className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground"
+                >
+                  {r}
+                </span>
+              ))}
+            </div>
             <p className="whitespace-pre-wrap text-sm leading-relaxed">{answer}</p>
             {citations.length > 0 && (
               <div className="space-y-1 border-l-2 border-border pl-3">

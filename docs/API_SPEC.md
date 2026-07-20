@@ -1,34 +1,32 @@
-# API_SPEC.md
+# API Spec
 
-## Authentication
-POST /auth/register
-POST /auth/login
-GET /auth/me
+Base URL: `/api/v1` · Auth: `Authorization: Bearer <access_token>` · Errors: `{ "error": { "code", "message", "details" } }` · Full OpenAPI at `/docs`.
 
-## Documents
-POST /documents/upload
-GET /documents
-GET /documents/{id}
-DELETE /documents/{id}
+## Auth `/auth`
+| Method | Path | Notes |
+|--------|------|-------|
+| POST | `/register` | New org + lead, **or** engineer joining existing org (returns `pending: true`, no tokens) |
+| POST | `/login` | Locked out after 5 failed attempts (15 min) |
+| POST | `/refresh` | Rotates the refresh token |
+| POST | `/logout` | Revokes current session |
+| GET | `/me` · `/me/permissions` | Current user + effective permissions |
+| GET/DELETE | `/sessions` | List / revoke sessions |
+| POST | `/password-reset/request` · `/confirm` | |
 
-## Search
-POST /search
+## Documents `/documents`
+Upload (`multipart`, auto-extracts inline), list, get, `/{id}/analyze` (entities → graph), `/{id}/pages`, `/{id}/download` (streams bytes), delete (engineers: own docs only). Visibility: lead uploads = public, engineer = private.
 
-## Chat
-POST /chat
+## Equipment `/equipment`
+CRUD. Delete requires `equipment.delete` (lead). Status: `operational | degraded | offline | decommissioned`.
 
-## Equipment
-GET /equipment
-GET /equipment/{id}
+## Maintenance `/maintenance`
+`/work-orders` CRUD + `/{id}/transition` (state machine: draft → … → closed), `/{id}/assign`, `/analytics` (MTTR, cost, completion). Completing a corrective/emergency WO restores its equipment and re-runs compliance.
 
-## Graph
-GET /graph/{equipment_id}
+## Compliance `/compliance`
+`/rules` CRUD, `/evaluate` (runs engine; auto-closes cleared violations, syncs lanes with WO progress), `/violations` list/get/assign/transition/delete, `/analytics` (score, per-minute trend).
 
-## Maintenance
-POST /maintenance/analyze
+## Graph `/graph`
+`POST /sync` (rebuild projection: doc entities + live WOs/failures/technicians/violations), `GET /` (overview), `GET /node/{id}` (neighborhood).
 
-## Compliance
-POST /compliance/check
-
-## Reports
-POST /reports/generate
+## Others
+`/chat/kira/stream` (SSE copilot) · `/analytics/dashboard` + `/export` (CSV) · `/reports/{kind}` (PDF) · `/admin` (roles, users, audit, join-request approval, `/organizations/{id}/reset`) · `/projects`, `/plants`, `/settings`, `/search`, `/retrieval`, `/knowledge`.

@@ -12,6 +12,8 @@ export interface DocumentRecord {
   content_type: string;
   size_bytes: number;
   status: string;
+  visibility: string;
+  uploaded_by: string | null;
   page_count: number | null;
   created_at: string;
 }
@@ -21,6 +23,36 @@ export function useDocuments() {
   return useQuery({
     queryKey: ["documents"],
     queryFn: () => api<Page<DocumentRecord>>("/documents"),
+  });
+}
+
+/** Stream the file from the backend (auth header) and save it to the device. */
+export function useDownloadDocument() {
+  const token = useAuthStore((s) => s.accessToken);
+  return useMutation({
+    mutationFn: async (doc: { id: string; filename: string }) => {
+      const res = await fetch(`${API_BASE_URL}/documents/${doc.id}/download`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      });
+      if (!res.ok) throw new ApiError(res.status, { code: "download_failed", message: "Download failed" });
+      const url = URL.createObjectURL(await res.blob());
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = doc.filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    },
+    onError: (err) => window.alert(err instanceof Error ? err.message : "Download failed"),
+  });
+}
+
+export function useDeleteDocument() {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api<void>(`/documents/${id}`, { method: "DELETE" }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["documents"] }),
+    onError: (err) => window.alert(err instanceof Error ? err.message : "Delete failed"),
   });
 }
 

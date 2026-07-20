@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, EmailStr, Field
 
 from app.schemas.user import UserOut
@@ -14,6 +16,8 @@ class RegisterRequest(BaseModel):
     email: EmailStr
     full_name: str = Field(min_length=1, max_length=255)
     password: str = Field(min_length=8, max_length=128)
+    # Chosen at signup; drives the dashboard variant. Lead = org owner perms.
+    role: Literal["lead", "engineer"] = "lead"
 
 
 class LoginRequest(BaseModel):
@@ -34,10 +38,15 @@ class RefreshRequest(BaseModel):
 
 
 class AuthResult(BaseModel):
-    """Login/register response: tokens plus the authenticated user."""
+    """Login/register response: tokens plus the authenticated user.
+
+    `tokens` is None (and `pending` True) when an engineer joined an existing
+    organization and is awaiting lead approval — no session is issued.
+    """
 
     user: UserOut
-    tokens: TokenPair
+    tokens: TokenPair | None = None
+    pending: bool = False
 
 
 class PasswordResetRequest(BaseModel):

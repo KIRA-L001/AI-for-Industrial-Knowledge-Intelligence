@@ -48,7 +48,8 @@ from app.services.retrieval import RetrievalService
 @pytest.fixture
 def client() -> Generator[TestClient, None, None]:
     """A TestClient backed by a fresh temporary SQLite database."""
-    tmp_dir = tempfile.TemporaryDirectory()
+    # ignore_cleanup_errors: Windows holds the SQLite file briefly after dispose.
+    tmp_dir = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
     db_path = Path(tmp_dir.name) / "test.db"
     url = f"sqlite+aiosqlite:///{db_path.as_posix()}"
 
@@ -122,13 +123,32 @@ def client() -> Generator[TestClient, None, None]:
     def _override_copilot_service(
         session: AsyncSession = Depends(get_db),
     ) -> CopilotService:
+        from app.ai.os.manager import KiraOrchestrator
+        from app.ai.tools import AgentServices
+        from app.ai.tools.builtin import build_default_registry
+        from app.api.deps import get_compliance_service
+        from app.repositories.catalog import EquipmentRepository
         from app.repositories.knowledge import ChunkRepository
+        from app.services.analytics import AnalyticsService
+        from app.services.reports import ReportService
 
         repo = ChunkRepository(session)
         retrieval = RetrievalService(
             EmbeddingService(repo, embedder, vector_store), repo, LexicalReranker()
         )
-        return CopilotService(AIOrchestrator(retrieval, StubLLM()))
+        llm = StubLLM()
+        services = AgentServices(
+            retrieval=retrieval,
+            equipment=EquipmentRepository(session),
+            graph=GraphService(
+                EntityRepository(session), RelationshipRepository(session), graph_backend
+            ),
+            analytics=AnalyticsService(session),
+            compliance=get_compliance_service(session),
+            reports=ReportService(AnalyticsService(session), get_compliance_service(session)),
+        )
+        kira = KiraOrchestrator(llm, build_default_registry(), services)
+        return CopilotService(AIOrchestrator(retrieval, llm), kira=kira)
 
     app.dependency_overrides[get_db] = _override_get_db
     app.dependency_overrides[get_document_service] = _override_document_service

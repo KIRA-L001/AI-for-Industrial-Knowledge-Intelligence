@@ -5,6 +5,8 @@ Kept free of FastAPI/DB imports so it is unit-testable in isolation.
 
 from __future__ import annotations
 
+import hashlib
+import secrets
 import uuid
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum
@@ -17,7 +19,7 @@ from app.core.config import get_settings
 
 _pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
-TokenType = Literal["access", "refresh"]
+TokenType = Literal["access", "refresh", "reset"]
 
 
 class Role(StrEnum):
@@ -46,6 +48,16 @@ def hash_password(plain: str) -> str:
 def verify_password(plain: str, hashed: str) -> bool:
     """Verify a plaintext password against a bcrypt hash."""
     return _pwd_context.verify(plain, hashed)
+
+
+def generate_token() -> str:
+    """A cryptographically-secure opaque token (for refresh/reset/verify)."""
+    return secrets.token_urlsafe(32)
+
+
+def hash_token(raw: str) -> str:
+    """SHA-256 hex of an opaque token, for at-rest storage (not a password)."""
+    return hashlib.sha256(raw.encode()).hexdigest()
 
 
 def _create_token(

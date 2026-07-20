@@ -15,6 +15,24 @@ interface AuthState {
   clear: () => void;
 }
 
+/** Dashboard variant, decided at signup (backend role is the source of truth). */
+export type DashboardRole = "lead" | "engineer";
+
+export function dashboardRole(user: User | null): DashboardRole {
+  return user && (user.role === "engineer" || user.role === "viewer") ? "engineer" : "lead";
+}
+
+const ROLE_TITLES: Record<string, string> = {
+  owner: "Lead Engineer",
+  admin: "Plant Manager",
+  engineer: "Engineer",
+  viewer: "Viewer",
+};
+
+export function roleTitle(user: User | null): string {
+  return ROLE_TITLES[user?.role ?? ""] ?? user?.role ?? "";
+}
+
 /** Persisted auth session (tokens + user) stored in localStorage. */
 export const useAuthStore = create<AuthState>()(
   persist(

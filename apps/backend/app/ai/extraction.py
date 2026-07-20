@@ -58,30 +58,36 @@ class HeuristicExtractor:
 
     def extract(self, text: str) -> ExtractionResult:
         entities: dict[str, ExtractedEntity] = {}
+        rel_keys: set[tuple[str, str]] = set()
 
-        for match in _TAG_RE.finditer(text):
-            norm = _normalize(match.group(1))
-            entities.setdefault(
-                norm, ExtractedEntity(name=match.group(1), entity_type="equipment", normalized=norm)
-            )
-        for match in _STANDARD_RE.finditer(text):
-            norm = _normalize(match.group(1))
-            entities.setdefault(
-                norm, ExtractedEntity(name=match.group(1), entity_type="standard", normalized=norm)
-            )
+        # Line-scoped co-occurrence: a tag relates only to standards on the
+        # SAME line (CSV row / sentence), not everywhere in the document —
+        # otherwise a register file becomes a complete bipartite hairball.
+        for line in text.splitlines():
+            line_eq: list[str] = []
+            line_std: list[str] = []
+            for match in _TAG_RE.finditer(line):
+                norm = _normalize(match.group(1))
+                entities.setdefault(
+                    norm,
+                    ExtractedEntity(name=match.group(1), entity_type="equipment", normalized=norm),
+                )
+                line_eq.append(norm)
+            for match in _STANDARD_RE.finditer(line):
+                norm = _normalize(match.group(1))
+                entities.setdefault(
+                    norm,
+                    ExtractedEntity(name=match.group(1), entity_type="standard", normalized=norm),
+                )
+                line_std.append(norm)
+            for eq in line_eq:
+                for st in line_std:
+                    rel_keys.add((eq, st))
 
-        # Link each equipment tag to each standard mentioned in the same text
-        # (a coarse "governed_by" relation, refined by the LLM extractor later).
-        equipment = [e for e in entities.values() if e.entity_type == "equipment"]
-        standards = [e for e in entities.values() if e.entity_type == "standard"]
         relationships = [
-            ExtractedRelationship(
-                source=eq.normalized, target=st.normalized, rel_type="governed_by"
-            )
-            for eq in equipment
-            for st in standards
+            ExtractedRelationship(source=eq, target=st, rel_type="governed_by")
+            for eq, st in sorted(rel_keys)
         ]
-
         return ExtractionResult(entities=list(entities.values()), relationships=relationships)
 
 

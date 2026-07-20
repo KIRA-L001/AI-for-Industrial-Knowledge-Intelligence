@@ -1,6 +1,27 @@
-date,equipment_tag,inspection_type,method,result,recommendation,standard,inspector
-2026-01-05,V-2003,Thickness survey,Ultrasonic Testing,Minimum wall thickness 11.2 mm vs 9.5 mm retirement,Continue monitoring at 12-month interval,OISD-STD-130,QA-Cell
-2026-01-18,T-500,External visual,Visual + drone,Insulation damage at elevation 18 m,Repair cladding to prevent CUI,OISD-STD-105,QA-Cell
-2026-02-22,E-310,Tube inspection,Eddy Current,3% of tubes plugged; no through-wall defects,Plan retubing in 2 turnarounds,TEMA,QA-Cell
-2026-03-30,B-700,Tube metallurgy,Visual + thermography,Localized hot spot on radiant tube,Reduce firing and inspect at shutdown,API 560,QA-Cell
-2026-04-15,PSV-4501,Pop test,Bench test,Set pressure drift 4%,Recertify and reset,API 526,QA-Cell
+date,equipment_tag,inspection_type,result,next_due,standard,inspector
+2026-06-24,AG-1200,Visual,Pass,2026-12-01,OISD-STD-105,A. Khan
+2026-01-10,AG-1201,Functional test,Pass,2026-11-01,OISD-STD-105,R. Mehta
+2026-06-24,B-1000,NDT,Pass,2026-12-01,IS 2825,R. Mehta
+2026-06-10,C-200,Thickness survey,Pass,2026-11-01,API 617,S. Iyer
+2026-05-25,C-201,Visual,Pass,2026-11-01,API 618,R. Mehta
+2026-01-12,CL-1100,NDT,Pass,2026-10-01,IS 8188,S. Iyer
+2026-05-03,F-900,Visual,Observation raised,2026-10-01,OISD-STD-105,V. Singh
+2026-02-05,F-901,Functional test,Pass,2026-11-01,OISD-STD-105,V. Singh
+2026-05-14,HX-301,Thickness survey,Pass,2026-12-01,ASME VIII,A. Khan
+2026-04-22,HX-302,NDT,Observation raised,2026-12-01,ASME VIII,P. Nair
+2026-01-08,M-600,Thickness survey,Pass,2026-11-01,IS 12615,R. Mehta
+2026-05-18,M-601,Thickness survey,Pass,2026-10-01,IS 12615,R. Mehta
+2026-06-21,M-602,Visual,Pass,2026-10-01,IS 12615,R. Mehta
+2026-03-03,P-101,Thickness survey,Pass,2026-12-01,API 610,P. Nair
+2026-02-18,P-102,Thickness survey,Observation raised,2026-10-01,API 610,P. Nair
+2026-04-07,P-103,Visual,Pass,2026-12-01,API 676,P. Nair
+2026-03-14,PSV-4501,Functional test,Observation raised,2026-12-01,API 526,R. Mehta
+2026-06-21,S-800,Visual,Pass,2026-11-01,OISD-STD-105,A. Khan
+2026-01-08,T-500,Thickness survey,Pass,2026-12-01,OISD-STD-130,P. Nair
+2026-02-14,T-501,Thickness survey,Pass,2026-11-01,OISD-STD-130,S. Iyer
+2026-01-15,V-2003,Visual,Pass,2026-12-01,ASME VIII,V. Singh
+2026-01-03,V-400,Thickness survey,Pass,2026-11-01,ASME VIII,P. Nair
+2026-04-07,V-401,Functional test,Pass,2026-10-01,ASME VIII,P. Nair
+2026-01-13,V-700,NDT,Observation raised,2026-11-01,IS 10189,P. Nair
+2026-06-24,V-701,Functional test,Pass,2026-10-01,IS 10189,A. Khan
+2026-02-02,V-702,Visual,Pass,2026-10-01,IS 10189,R. Mehta

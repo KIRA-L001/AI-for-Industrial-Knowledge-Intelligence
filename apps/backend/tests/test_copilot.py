@@ -1,18 +1,25 @@
-"""AI OS + agents tests: planner routing, confidence, and the chat endpoint."""
+"""KIRA tests: intent planner, confidence, agents hidden, and the chat endpoint."""
 
 from fastapi.testclient import TestClient
 
 from app.ai.agents.registry import Planner
 from app.ai.os.confidence import compute_confidence, confidence_label
+from app.ai.planner import Planner as IntentPlanner
 from app.services.retrieval import Citation
 
 
-def test_planner_routes_by_intent() -> None:
+def test_legacy_planner_still_resolves_specs() -> None:
     p = Planner()
     assert p.plan("What is the root cause of the pump failure?").key == "rca"
     assert p.plan("Are we compliant with OISD standards?").key == "compliance"
-    assert p.plan("Summarize this document").key == "document"
-    assert p.plan("Tell me about equipment P-101").key == "knowledge"
+
+
+def test_intent_planner_classifies() -> None:
+    p = IntentPlanner()
+    assert p.plan("What is the root cause of the pump failure?").intent in (
+        "maintenance", "company_knowledge", "equipment",
+    )
+    assert p.plan("Are we compliant with OISD standards?").intent == "compliance"
 
 
 def test_confidence_scales_with_evidence() -> None:
@@ -38,12 +45,12 @@ def _token(client: TestClient) -> str:
     return resp.json()["tokens"]["access_token"]
 
 
-def test_agents_listed(client: TestClient) -> None:
+def test_agents_endpoint_hidden(client: TestClient) -> None:
     token = _token(client)
     resp = client.get("/api/v1/agents", headers={"Authorization": f"Bearer {token}"})
     assert resp.status_code == 200
-    keys = {a["key"] for a in resp.json()}
-    assert {"knowledge", "maintenance", "compliance", "rca", "lessons", "document"} <= keys
+    # Agents are now internal tools; the selector is gone.
+    assert resp.json() == []
 
 
 def test_chat_returns_cited_answer(client: TestClient) -> None:
@@ -62,13 +69,13 @@ def test_chat_returns_cited_answer(client: TestClient) -> None:
     client.post(f"/api/v1/documents/{doc_id}/embed", headers=auth)
 
     resp = client.post(
-        "/api/v1/chat",
+        "/api/v1/chat/kira",
         headers=auth,
         json={"message": "What is the root cause of the pump seal failure?"},
     )
     assert resp.status_code == 200, resp.text
     body = resp.json()
-    assert body["agent"] == "rca"  # planner routed to RCA
     assert body["answer"]
+    assert body["intent"] in ("maintenance", "company_knowledge", "equipment")
     assert body["citations"]
     assert 0.0 <= body["confidence"] <= 1.0

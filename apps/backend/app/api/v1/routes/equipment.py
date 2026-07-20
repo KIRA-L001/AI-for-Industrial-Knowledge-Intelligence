@@ -7,7 +7,12 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Response, status
 
-from app.api.deps import CurrentUser, get_equipment_service, require_role
+from app.api.deps import (
+    CurrentUser,
+    get_equipment_service,
+    require_permission,
+    require_role,
+)
 from app.core.security import Role
 from app.models.equipment import Equipment
 from app.schemas.catalog import EquipmentCreate, EquipmentOut, EquipmentUpdate
@@ -18,6 +23,8 @@ router = APIRouter(prefix="/equipment", tags=["equipment"])
 
 Service = Annotated[CrudService[Equipment], Depends(get_equipment_service)]
 Engineer = Depends(require_role(Role.ENGINEER))
+# Deletion is lead-only (engineers lack `equipment.delete` in the RBAC catalog).
+CanDelete = Depends(require_permission("equipment.delete"))
 
 
 @router.get("", response_model=Page[EquipmentOut])
@@ -68,7 +75,7 @@ async def update_equipment(
     "/{equipment_id}",
     status_code=status.HTTP_204_NO_CONTENT,
     response_class=Response,
-    dependencies=[Engineer],
+    dependencies=[CanDelete],
 )
 async def delete_equipment(
     equipment_id: uuid.UUID, user: CurrentUser, service: Service

@@ -1,28 +1,74 @@
-"""AI Copilot service: routes a question to an agent and runs the orchestrator."""
+"""KIRA Copilot service — the single user-facing assistant.
+
+Routes a question through the KIRA orchestrator (intent → plan → tools → answer).
+The old multi-agent `ManagerAgent` and `Planner`-by-agent-keyword logic are
+replaced: KIRA decides tools internally and never exposes agents to the user.
+
+Backward-compatible `ask`/`stream` (single agent) paths are kept for the legacy
+`/chat` and `/chat/stream` endpoints; the new `/chat/kira` endpoint is the
+recommended entrypoint.
+"""
 
 from __future__ import annotations
 
 import uuid
 from collections.abc import AsyncIterator
 
-from app.ai.agents.registry import AGENTS, Planner, get_agent
 from app.ai.llm.base import Message
+from app.ai.os.manager import KiraAnswer, KiraOrchestrator, KiraStreamEvent
 from app.ai.os.orchestrator import AgentAnswer, AgentSpec, AIOrchestrator
 
 
 class CopilotService:
-    """Public entrypoint for the AI Copilot used by the chat API."""
+    """Public entrypoint for KIRA used by the chat API."""
 
-    def __init__(self, orchestrator: AIOrchestrator, planner: Planner | None = None) -> None:
+    def __init__(
+        self,
+        orchestrator: AIOrchestrator,
+        kira: KiraOrchestrator | None = None,
+    ) -> None:
         self.orchestrator = orchestrator
-        self.planner = planner or Planner()
+        self.kira = kira
 
+    # --- KIRA (recommended) ----------------------------------------------
+    async def run_kira(
+        self,
+        organization_id: uuid.UUID,
+        query: str,
+        *,
+        permissions: frozenset[str],
+        history: list[tuple[str, str]] | None = None,
+    ) -> KiraAnswer:
+        if self.kira is None:
+            raise RuntimeError("KIRA orchestrator is not configured.")
+        return await self.kira.run(
+            organization_id, query, permissions=permissions, history=history,
+        )
+
+    async def stream_kira(
+        self,
+        organization_id: uuid.UUID,
+        query: str,
+        *,
+        permissions: frozenset[str],
+        history: list[tuple[str, str]] | None = None,
+    ) -> AsyncIterator[KiraStreamEvent]:
+        if self.kira is None:
+            raise RuntimeError("KIRA orchestrator is not configured.")
+        async for ev in self.kira.stream(
+            organization_id, query, permissions=permissions, history=history,
+        ):
+            yield ev
+
+    # --- Legacy backward-compatible paths --------------------------------
     def _resolve(self, query: str, agent_key: str | None) -> AgentSpec:
+        from app.ai.agents.registry import Planner, get_agent
+
         if agent_key:
             spec = get_agent(agent_key)
             if spec is not None:
                 return spec
-        return self.planner.plan(query)
+        return Planner().plan(query)
 
     async def ask(
         self,
@@ -51,4 +97,6 @@ class CopilotService:
 
     @staticmethod
     def list_agents() -> list[dict[str, str]]:
-        return [{"key": a.key, "title": a.title} for a in AGENTS.values()]
+        """Deprecated: agents are now internal tools. Returns an empty list so
+        the UI can drop the selector without a breaking API contract change."""
+        return []

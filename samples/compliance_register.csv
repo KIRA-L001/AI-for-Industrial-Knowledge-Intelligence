@@ -1,8 +1,27 @@
-item_id,area,requirement,governing_standard,equipment_tag,status,gap,due_date
-CMP-001,Pressure relief,All pressure safety valves tested at statutory interval,API 526,PSV-4501,Open,PSV-4501 testing overdue by 30 days,2026-06-15
-CMP-002,Static & rotating,Pumps handling hydrocarbons fitted with seal flush per plan,API 682,P-101,Closed,No gap,2026-03-31
-CMP-003,Storage,Knockout drums inspected for corrosion under insulation,OISD-STD-130,V-2003,Open,CUI inspection scope not finalized,2026-07-10
-CMP-004,Fire safety,Hydrocarbon handling areas comply with deluge coverage,OISD-STD-116,T-500,Closed,No gap,2026-02-28
-CMP-005,Statutory,Plant operates within Factory Act safety provisions,Factory Act,PLANT,Open,Annual safety audit pending,2026-08-01
-CMP-006,Licensing,Petroleum storage licensed and compliant,PESO,T-500,Closed,License valid,2026-12-31
-CMP-007,Machinery,Rotating machinery vibration within ISO limits,ISO 10816,C-200,Open,C-200 thrust monitoring not continuous,2026-06-30
+equipment_tag,equipment_name,standard,requirement,status
+AG-1200,Agitator Tank 1,OISD-STD-105,Periodic inspection and certification per OISD-STD-105,compliant
+AG-1201,Agitator Tank 2,OISD-STD-105,Periodic inspection and certification per OISD-STD-105,compliant
+B-1000,Boiler Unit,IS 2825,Periodic inspection and certification per IS 2825,compliant
+C-200,Recycle Gas Compressor,API 617,Periodic inspection and certification per API 617,compliant
+C-201,Booster Compressor,API 618,Periodic inspection and certification per API 618,compliant
+CL-1100,Cooling Tower,IS 8188,Periodic inspection and certification per IS 8188,compliant
+F-900,Filtration System A,OISD-STD-105,Periodic inspection and certification per OISD-STD-105,compliant
+F-901,Filtration System B,OISD-STD-105,Periodic inspection and certification per OISD-STD-105,compliant
+HX-301,Shell & Tube Heat Exchanger,ASME VIII,Periodic inspection and certification per ASME VIII,compliant
+HX-302,Plate Heat Exchanger,ASME VIII,Periodic inspection and certification per ASME VIII,compliant
+M-600,Primary Motor 1,IS 12615,Periodic inspection and certification per IS 12615,compliant
+M-601,Primary Motor 2,IS 12615,Periodic inspection and certification per IS 12615,compliant
+M-602,Primary Motor 3,IS 12615,Periodic inspection and certification per IS 12615,compliant
+P-101,Crude Feed Pump,API 610,Periodic inspection and certification per API 610,compliant
+P-102,Backup Feed Pump,API 610,Periodic inspection and certification per API 610,compliant
+P-103,Transfer Pump,API 676,Periodic inspection and certification per API 676,compliant
+PSV-4501,Pressure Safety Valve,API 526,Periodic inspection and certification per API 526,compliant
+S-800,Separator Unit,OISD-STD-105,Periodic inspection and certification per OISD-STD-105,compliant
+T-500,Atmospheric Distillation Column,OISD-STD-130,Periodic inspection and certification per OISD-STD-130,compliant
+T-501,Absorption Tower,OISD-STD-130,Periodic inspection and certification per OISD-STD-130,compliant
+V-2003,Knockout Drum,ASME VIII,Periodic inspection and certification per ASME VIII,compliant
+V-400,Pressure Vessel A,ASME VIII,Periodic inspection and certification per ASME VIII,compliant
+V-401,Pressure Vessel B,ASME VIII,Periodic inspection and certification per ASME VIII,compliant
+V-700,Control Valve 1,IS 10189,Periodic inspection and certification per IS 10189,compliant
+V-701,Control Valve 2,IS 10189,Periodic inspection and certification per IS 10189,compliant
+V-702,Control Valve 3,IS 10189,Periodic inspection and certification per IS 10189,compliant

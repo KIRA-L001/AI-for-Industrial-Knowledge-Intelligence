@@ -6,6 +6,7 @@ export interface User {
   full_name: string;
   role: "viewer" | "engineer" | "admin" | "owner";
   is_active: boolean;
+  is_verified: boolean;
   organization_id: string;
   created_at: string;
 }
@@ -18,7 +19,9 @@ export interface TokenPair {
 
 export interface AuthResult {
   user: User;
-  tokens: TokenPair;
+  /** Null when the account is pending lead approval (no session issued). */
+  tokens: TokenPair | null;
+  pending: boolean;
 }
 
 export interface RegisterPayload {
@@ -26,6 +29,7 @@ export interface RegisterPayload {
   email: string;
   full_name: string;
   password: string;
+  role?: "lead" | "engineer";
 }
 
 export interface LoginPayload {

@@ -92,11 +92,19 @@ class IntelligenceService:
                 )
             norm_to_id[ent.normalized] = existing.id
 
+        # Dedup against existing org relationships so re-analyzing (or several
+        # documents sharing rows) doesn't multiply identical edges.
+        existing_rels = {
+            (r.source_entity_id, r.target_entity_id, r.rel_type)
+            for r in await self.relationships.list_for_org(
+                organization_id, limit=50_000, offset=0
+            )
+        }
         rel_count = 0
         for rel in result.relationships:
             src = norm_to_id.get(rel.source)
             tgt = norm_to_id.get(rel.target)
-            if src is None or tgt is None:
+            if src is None or tgt is None or (src, tgt, rel.rel_type) in existing_rels:
                 continue
             await self.relationships.add(
                 Relationship(
@@ -106,6 +114,7 @@ class IntelligenceService:
                     rel_type=rel.rel_type,
                 )
             )
+            existing_rels.add((src, tgt, rel.rel_type))
             rel_count += 1
 
         # 3) Summary (heuristic; LLM-backed summarizer wired in Phase 10).

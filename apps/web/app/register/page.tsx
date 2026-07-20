@@ -20,8 +20,10 @@ export default function RegisterPage() {
     full_name: "",
     email: "",
     password: "",
+    role: "lead" as "lead" | "engineer",
   });
   const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   function update(key: keyof typeof form) {
@@ -33,11 +35,34 @@ export default function RegisterPage() {
     e.preventDefault();
     setError(null);
     try {
-      await register.mutateAsync(form);
+      const result = await register.mutateAsync(form);
+      if (result.pending) {
+        setPending(true);
+        return;
+      }
       router.push("/dashboard");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Registration failed");
     }
+  }
+
+  if (pending) {
+    return (
+      <AuthLayout
+        title="Awaiting approval"
+        subtitle="Your request has been sent to your organization's lead."
+      >
+        <p className="rounded-lg border border-border bg-card px-4 py-6 text-center text-sm text-muted-foreground">
+          Your account was created and is waiting for the lead of{" "}
+          <span className="font-medium text-foreground">{form.organization_name}</span> to
+          approve it. Once approved, you can{" "}
+          <Link href="/login" className="font-medium text-primary hover:underline">
+            log in
+          </Link>
+          .
+        </p>
+      </AuthLayout>
+    );
   }
 
   return (
@@ -75,6 +100,25 @@ export default function RegisterPage() {
               onChange={update("full_name")}
               className="h-11 bg-background/60"
             />
+          </div>
+        </div>
+        <div className="space-y-2">
+          <Label>I am a</Label>
+          <div className="grid grid-cols-2 gap-2">
+            {(["lead", "engineer"] as const).map((r) => (
+              <button
+                key={r}
+                type="button"
+                onClick={() => setForm((f) => ({ ...f, role: r }))}
+                className={
+                  form.role === r
+                    ? "h-11 rounded-lg border border-primary bg-primary/10 text-sm font-medium text-primary"
+                    : "h-11 rounded-lg border border-border bg-background/60 text-sm text-muted-foreground transition-colors hover:border-primary/50"
+                }
+              >
+                {r === "lead" ? "Lead Engineer" : "Engineer"}
+              </button>
+            ))}
           </div>
         </div>
         <div className="space-y-2">

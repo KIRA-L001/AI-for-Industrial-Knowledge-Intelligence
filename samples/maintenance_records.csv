@@ -1,11 +1,53 @@
 date,equipment_tag,equipment_name,activity,finding,action_taken,standard,technician
-2025-11-03,P-101,Crude Feed Pump,Preventive maintenance,Mechanical seal showing minor weep,Replaced mechanical seal and flush plan per API 682,API 682,R. Mehta
-2025-12-15,P-101,Crude Feed Pump,Breakdown repair,Seal failed due to dry running during startup,Installed dry-run protection and revised SOP,OISD-STD-105,R. Mehta
-2026-01-20,P-102,Crude Feed Pump (Standby),Vibration survey,Bearing vibration 6.1 mm/s above alarm,Replaced DE bearing and re-aligned coupling,ISO 10816,S. Iyer
-2026-02-10,C-200,Recycle Gas Compressor,Predictive maintenance,Stage-2 discharge temperature trending high,Cleaned intercooler and replaced fouled tubes,API 617,A. Khan
-2026-02-28,V-2003,Knockout Drum,Inspection,Wall thickness within limits; minor external corrosion,Applied protective coating,OISD-STD-130,P. Rao
-2026-03-12,E-310,Crude Preheat Exchanger,Cleaning,Tube-side fouling reducing duty by 12%,Hydro-jetted tube bundle,TEMA,P. Rao
-2026-03-25,PSV-4501,Pressure Safety Valve,Calibration,Set pressure drift of 4% observed,Recalibrated and certified set pressure,API 526,S. Iyer
-2026-04-08,C-200,Recycle Gas Compressor,Breakdown repair,Trip on high axial displacement,Replaced thrust bearing pads,API 617,A. Khan
-2026-04-19,P-101,Crude Feed Pump,Condition monitoring,Seal flush flow restored to normal,Verified seal plan 53B operation,API 682,R. Mehta
-2026-05-02,T-500,Atmospheric Distillation Column,Inspection,Tray 18 fouling suspected from delta-P,Scheduled internal inspection at next turnaround,OISD-STD-105,P. Rao
+2026-03-04,AG-1200,Agitator Tank 1,Overhaul,Seal degradation found,Replaced mechanical seal,OISD-STD-105,R. Mehta
+2026-06-09,AG-1200,Agitator Tank 1,Overhaul,Seal degradation found,Replaced mechanical seal,OISD-STD-105,S. Iyer
+2026-03-05,AG-1201,Agitator Tank 2,Vibration check,Vibration within limits,No action required,OISD-STD-105,R. Mehta
+2026-06-24,AG-1201,Agitator Tank 2,Overhaul,Seal degradation found,Replaced mechanical seal,OISD-STD-105,V. Singh
+2026-03-19,B-1000,Boiler Unit,Preventive maintenance,Normal wear observed,Serviced and returned to duty,IS 2825,P. Nair
+2026-06-01,B-1000,Boiler Unit,Preventive maintenance,Normal wear observed,Serviced and returned to duty,IS 2825,R. Mehta
+2026-03-08,C-200,Recycle Gas Compressor,Vibration check,Vibration within limits,No action required,API 617,V. Singh
+2026-06-01,C-200,Recycle Gas Compressor,Calibration,Drift beyond tolerance,Recalibrated instrument loop,API 617,V. Singh
+2026-03-23,C-201,Booster Compressor,Vibration check,Vibration within limits,No action required,API 618,V. Singh
+2026-06-08,C-201,Booster Compressor,Inspection,Minor corrosion on casing,Cleaned and recoated,API 618,P. Nair
+2026-03-09,CL-1100,Cooling Tower,Calibration,Drift beyond tolerance,Recalibrated instrument loop,IS 8188,R. Mehta
+2026-06-23,CL-1100,Cooling Tower,Vibration check,Vibration within limits,No action required,IS 8188,P. Nair
+2026-03-09,F-900,Filtration System A,Breakdown repair,Bearing wear detected,Replaced bearing assembly,OISD-STD-105,S. Iyer
+2026-06-25,F-900,Filtration System A,Vibration check,Vibration within limits,No action required,OISD-STD-105,A. Khan
+2026-03-03,F-901,Filtration System B,Preventive maintenance,Normal wear observed,Serviced and returned to duty,OISD-STD-105,P. Nair
+2026-06-12,F-901,Filtration System B,Preventive maintenance,Normal wear observed,Serviced and returned to duty,OISD-STD-105,A. Khan
+2026-03-09,HX-301,Shell & Tube Heat Exchanger,Calibration,Drift beyond tolerance,Recalibrated instrument loop,ASME VIII,R. Mehta
+2026-06-15,HX-301,Shell & Tube Heat Exchanger,Overhaul,Seal degradation found,Replaced mechanical seal,ASME VIII,V. Singh
+2026-03-13,HX-302,Plate Heat Exchanger,Preventive maintenance,Normal wear observed,Serviced and returned to duty,ASME VIII,R. Mehta
+2026-06-10,HX-302,Plate Heat Exchanger,Calibration,Drift beyond tolerance,Recalibrated instrument loop,ASME VIII,V. Singh
+2026-03-19,M-600,Primary Motor 1,Breakdown repair,Bearing wear detected,Replaced bearing assembly,IS 12615,S. Iyer
+2026-06-03,M-600,Primary Motor 1,Overhaul,Seal degradation found,Replaced mechanical seal,IS 12615,R. Mehta
+2026-03-08,M-601,Primary Motor 2,Overhaul,Seal degradation found,Replaced mechanical seal,IS 12615,A. Khan
+2026-06-28,M-601,Primary Motor 2,Preventive maintenance,Normal wear observed,Serviced and returned to duty,IS 12615,S. Iyer
+2026-03-13,M-602,Primary Motor 3,Preventive maintenance,Normal wear observed,Serviced and returned to duty,IS 12615,A. Khan
+2026-06-21,M-602,Primary Motor 3,Inspection,Minor corrosion on casing,Cleaned and recoated,IS 12615,A. Khan
+2026-03-12,P-101,Crude Feed Pump,Vibration check,Vibration within limits,No action required,API 610,A. Khan
+2026-06-22,P-101,Crude Feed Pump,Vibration check,Vibration within limits,No action required,API 610,A. Khan
+2026-03-22,P-102,Backup Feed Pump,Overhaul,Seal degradation found,Replaced mechanical seal,API 610,R. Mehta
+2026-06-21,P-102,Backup Feed Pump,Calibration,Drift beyond tolerance,Recalibrated instrument loop,API 610,S. Iyer
+2026-03-24,P-103,Transfer Pump,Calibration,Drift beyond tolerance,Recalibrated instrument loop,API 676,S. Iyer
+2026-06-15,P-103,Transfer Pump,Vibration check,Vibration within limits,No action required,API 676,P. Nair
+2026-03-21,PSV-4501,Pressure Safety Valve,Breakdown repair,Bearing wear detected,Replaced bearing assembly,API 526,V. Singh
+2026-06-22,PSV-4501,Pressure Safety Valve,Vibration check,Vibration within limits,No action required,API 526,A. Khan
+2026-03-08,S-800,Separator Unit,Preventive maintenance,Normal wear observed,Serviced and returned to duty,OISD-STD-105,R. Mehta
+2026-06-13,S-800,Separator Unit,Breakdown repair,Bearing wear detected,Replaced bearing assembly,OISD-STD-105,A. Khan
+2026-03-07,T-500,Atmospheric Distillation Column,Preventive maintenance,Normal wear observed,Serviced and returned to duty,OISD-STD-130,V. Singh
+2026-06-11,T-500,Atmospheric Distillation Column,Overhaul,Seal degradation found,Replaced mechanical seal,OISD-STD-130,S. Iyer
+2026-03-16,T-501,Absorption Tower,Overhaul,Seal degradation found,Replaced mechanical seal,OISD-STD-130,P. Nair
+2026-06-15,T-501,Absorption Tower,Overhaul,Seal degradation found,Replaced mechanical seal,OISD-STD-130,S. Iyer
+2026-03-05,V-2003,Knockout Drum,Breakdown repair,Bearing wear detected,Replaced bearing assembly,ASME VIII,S. Iyer
+2026-06-18,V-2003,Knockout Drum,Overhaul,Seal degradation found,Replaced mechanical seal,ASME VIII,V. Singh
+2026-03-24,V-400,Pressure Vessel A,Breakdown repair,Bearing wear detected,Replaced bearing assembly,ASME VIII,V. Singh
+2026-06-19,V-400,Pressure Vessel A,Inspection,Minor corrosion on casing,Cleaned and recoated,ASME VIII,P. Nair
+2026-03-08,V-401,Pressure Vessel B,Breakdown repair,Bearing wear detected,Replaced bearing assembly,ASME VIII,S. Iyer
+2026-06-16,V-401,Pressure Vessel B,Calibration,Drift beyond tolerance,Recalibrated instrument loop,ASME VIII,R. Mehta
+2026-03-28,V-700,Control Valve 1,Preventive maintenance,Normal wear observed,Serviced and returned to duty,IS 10189,R. Mehta
+2026-06-21,V-700,Control Valve 1,Vibration check,Vibration within limits,No action required,IS 10189,S. Iyer
+2026-03-14,V-701,Control Valve 2,Overhaul,Seal degradation found,Replaced mechanical seal,IS 10189,V. Singh
+2026-06-13,V-701,Control Valve 2,Preventive maintenance,Normal wear observed,Serviced and returned to duty,IS 10189,P. Nair
+2026-03-15,V-702,Control Valve 3,Calibration,Drift beyond tolerance,Recalibrated instrument loop,IS 10189,V. Singh
+2026-06-18,V-702,Control Valve 3,Breakdown repair,Bearing wear detected,Replaced bearing assembly,IS 10189,R. Mehta

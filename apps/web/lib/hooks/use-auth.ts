@@ -12,16 +12,20 @@ export function useLogin() {
   return useMutation({
     mutationFn: (payload: LoginPayload) =>
       apiFetch<AuthResult>("/auth/login", { method: "POST", body: payload }),
-    onSuccess: (data) => setSession(data.user, data.tokens),
+    onSuccess: (data) => {
+      if (data.tokens) setSession(data.user, data.tokens);
+    },
   });
 }
 
-/** Registration mutation; on success stores the session. */
+/** Registration mutation; stores the session unless approval is pending. */
 export function useRegister() {
   const setSession = useAuthStore((s) => s.setSession);
   return useMutation({
     mutationFn: (payload: RegisterPayload) =>
       apiFetch<AuthResult>("/auth/register", { method: "POST", body: payload }),
-    onSuccess: (data) => setSession(data.user, data.tokens),
+    onSuccess: (data) => {
+      if (data.tokens) setSession(data.user, data.tokens);
+    },
   });
 }

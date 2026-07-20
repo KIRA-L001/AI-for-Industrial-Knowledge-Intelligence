@@ -1,12 +1,17 @@
 "use client";
 
-import { UploadCloud } from "lucide-react";
+import { Trash2, UploadCloud } from "lucide-react";
 import { useRef, useState } from "react";
 
-import { Button } from "@/components/ui/button";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { ApiError } from "@/lib/api";
-import { useDocuments, useUploadDocument } from "@/lib/hooks/use-documents";
+import { dashboardRole, useAuthStore } from "@/lib/auth-store";
+import {
+  useDeleteDocument,
+  useDocuments,
+  useDownloadDocument,
+  useUploadDocument,
+} from "@/lib/hooks/use-documents";
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -14,15 +19,18 @@ function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-const STATUS_STYLES: Record<string, string> = {
-  uploaded: "bg-blue-500/15 text-blue-500",
-  ready: "bg-green-500/15 text-green-500",
-  failed: "bg-destructive/15 text-destructive",
+const VISIBILITY_STYLES: Record<string, string> = {
+  public: "bg-green-500/15 text-green-500",
+  private: "bg-amber-500/15 text-amber-500",
 };
 
 export default function DocumentsPage() {
   const { data, isLoading } = useDocuments();
   const upload = useUploadDocument();
+  const download = useDownloadDocument();
+  const del = useDeleteDocument();
+  const user = useAuthStore((s) => s.user);
+  const isEngineer = dashboardRole(user) === "engineer";
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -76,30 +84,59 @@ export default function DocumentsPage() {
             <TR>
               <TH>Filename</TH>
               <TH>Size</TH>
-              <TH>Status</TH>
+              <TH>Visibility</TH>
               <TH>Uploaded</TH>
+              <TH>{""}</TH>
             </TR>
           </THead>
           <TBody>
             {(data?.items ?? []).map((d) => (
               <TR key={d.id}>
-                <TD className="font-medium">{d.filename}</TD>
+                <TD>
+                  <button
+                    type="button"
+                    onClick={() => download.mutate({ id: d.id, filename: d.filename })}
+                    className="font-medium text-primary hover:underline"
+                    title="Download"
+                  >
+                    {d.filename}
+                  </button>
+                </TD>
                 <TD>{formatBytes(d.size_bytes)}</TD>
                 <TD>
                   <span
                     className={`rounded-full px-2 py-0.5 text-xs capitalize ${
-                      STATUS_STYLES[d.status] ?? "bg-muted text-muted-foreground"
+                      VISIBILITY_STYLES[d.visibility] ?? "bg-muted text-muted-foreground"
                     }`}
                   >
-                    {d.status}
+                    {d.visibility}
                   </span>
                 </TD>
                 <TD>{new Date(d.created_at).toLocaleString()}</TD>
+                <TD className="text-right">
+                  {/* Engineers may only delete their own uploads (backend-enforced too). */}
+                  {(!isEngineer || d.uploaded_by === user?.id) && (
+                    <button
+                      type="button"
+                      aria-label="Delete document"
+                      title="Delete"
+                      disabled={del.isPending}
+                      onClick={() => {
+                        if (window.confirm(`Delete ${d.filename}? This cannot be undone.`)) {
+                          del.mutate(d.id);
+                        }
+                      }}
+                      className="rounded p-1 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  )}
+                </TD>
               </TR>
             ))}
             {data?.items.length === 0 && (
               <TR>
-                <TD className="text-muted-foreground" colSpan={4}>
+                <TD className="text-muted-foreground" colSpan={5}>
                   No documents yet.
                 </TD>
               </TR>

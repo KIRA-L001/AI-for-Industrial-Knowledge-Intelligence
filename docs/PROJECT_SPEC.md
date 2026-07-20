@@ -1,106 +1,47 @@
-# PROJECT_SPEC.md
+# KIRA — Project Spec
 
-# KIRA (Knowledge Intelligence for Rapid Analysis) – Unified Industrial Knowledge Intelligence Platform
+**Knowledge Intelligence for Rapid Analysis** — an industrial AI operating system that turns plant documents and live operational data into decisions: citation-backed Q&A, a live knowledge graph, predictive maintenance, and automated compliance.
 
-> Canonical product name: **KIRA**. (Formerly referred to as "IntelliPlant AI" in early drafts.)
+## What it does
 
-## Vision
-Build an enterprise AI platform that ingests industrial documents, extracts knowledge, builds a knowledge graph, indexes semantic embeddings, and provides citation-backed answers, maintenance intelligence, compliance analysis, and root cause analysis.
+| Module | Capability |
+|--------|-----------|
+| **Documents** | Upload PDF/DOCX/XLSX/CSV/images → auto text extraction → entity extraction into the graph |
+| **Knowledge Graph** | 3D force graph of equipment, standards, failures, work orders, technicians, violations — document entities + live plant state |
+| **Maintenance** | Work-order kanban with full lifecycle state machine, engineer assignment, MTTR/cost analytics |
+| **Compliance** | Configurable rules engine → auto-detects violations, syncs lanes with maintenance progress, auto-closes when conditions clear |
+| **Analytics** | Executive dashboard: plant health, availability, compliance score, AI quality metrics, per-minute violation trend |
+| **AI Copilot (KIRA)** | Streaming chat orchestrating retrieval, graph, analytics, and compliance tools with citations + confidence |
+| **Simulation** | Standalone control page (`/sim-control.html`) drives a live plant simulation: degradation, failures, repairs |
 
-## Objectives
-- Unified document repository
-- AI Copilot
-- Knowledge Graph
-- Hybrid RAG
-- Compliance intelligence
-- Maintenance intelligence
-- RCA engine
+## Roles
 
-## Tech Stack
-Frontend:
-- Next.js 15
-- TypeScript
-- Tailwind CSS
-- shadcn/ui
-- React Flow
-- Recharts
+- **Lead** (org owner): full control, approves engineer join requests, sees all data
+- **Engineer**: joins an existing org (lead approval required), works assigned orders, sees own private docs
+- RBAC is DB-backed and permission-granular (`<resource>.<action>`); default roles seeded per org
 
-Backend:
-- FastAPI
-- PostgreSQL
-- Redis
-- Celery
-- Qdrant
-- Neo4j
-- MinIO
+## Tenancy
 
-AI:
-- OCR
-- Entity Extraction
-- Hybrid RAG
-- GraphRAG
-- Multi-agent orchestration
+Every table is organization-scoped. An engineer registering with an existing org name joins that org (pending approval) instead of creating a new one.
 
-## Core Workflow
-Upload -> Storage -> OCR -> Layout Parsing -> Entity Extraction -> Knowledge Graph -> Chunking -> Embedding -> Qdrant -> Search -> AI Agents -> Citation-backed Response
+## State machines
 
-## AI Agents
-1. Document Intelligence
-2. Knowledge Copilot
-3. Maintenance Agent
-4. Compliance Agent
-5. RCA Agent
-6. Lessons Learned Agent
+**Work order** — `draft → pending_approval → approved → assigned → scheduled → in_progress → (waiting_parts | waiting_approval) → completed → closed` (or `cancelled`). Illegal transitions return 409. Completing a corrective/emergency order restores its equipment and re-runs compliance.
 
-## Functional Requirements
-- Authentication
-- Organization & Project management
-- Upload PDF/DOCX/XLSX/Images
-- OCR
-- Metadata extraction
-- Entity extraction
-- Knowledge graph
-- Hybrid search
-- AI chat
-- Reports
-- Dashboard
-- Audit logs
+**Violation** — `detected → assigned → in_progress → resolved → verified → closed` (or `dismissed`). Lanes mirror maintenance progress; a violation auto-closes when its underlying condition clears.
 
-## Non-functional Requirements
-- Modular
-- Responsive
-- Secure
-- Typed
-- Testable
-- Dockerized
+**Maintenance types** — `preventive`, `corrective`, `predictive`, `emergency`, `shutdown`, `inspection`, `calibration`.
 
-## Folder Structure
-apps/
-  web/
-  backend/
-packages/
-docs/
-docker/
+**Equipment status** — `operational`, `degraded`, `offline`, `decommissioned`.
 
-## Development Order
-1. Monorepo
-2. Auth
-3. Upload
-4. OCR
-5. Entity Extraction
-6. Knowledge Graph
-7. Embeddings
-8. Hybrid Search
-9. AI Agents
-10. Dashboard
-11. Reports
-12. Deployment
+## Roles & permissions
 
-## Coding Standards
-- Clean Architecture
-- SOLID
-- Repository Pattern
-- Strict TypeScript
-- Python type hints
-- REST APIs
-- OpenAPI
+Default roles seeded per org: **owner** (lead), **engineer**, plus **admin**/**viewer** templates. RBAC is DB-backed with 30+ granular permissions of the form `<resource>.<action>` — e.g. `maintenance.approve`, `documents.delete`, `compliance.manage`, `users.create`, `analytics.export`. Every API route re-checks server-side; the UI only hides what the user can't reach.
+
+## The daily loop
+
+An asset goes offline → compliance detects a violation → a work order is raised and assigned to the least-loaded engineer → on completion the asset is restored and the violation auto-closes → the graph, analytics, and dashboard all reflect it on next refresh. No manual reconciliation.
+
+## Stack
+
+Next.js 15 + TypeScript + Tailwind · FastAPI + SQLAlchemy (async) + Alembic (12 migrations) · PostgreSQL · Redis · Celery · Neo4j · Qdrant · MinIO · Docker Compose

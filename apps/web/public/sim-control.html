@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KIRA Simulation Control</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, system-ui, sans-serif;
+      background: #0a0e1a;
+      color: #e2e8f0;
+      padding: 2rem;
+      min-height: 100vh;
+    }
+    .container { max-width: 900px; margin: 0 auto; }
+    h1 { font-size: 2rem; font-weight: 600; margin-bottom: 0.5rem; color: #fff; }
+    .subtitle { color: #94a3b8; font-size: 0.875rem; margin-bottom: 2rem; }
+    .section { background: #1e293b; border: 1px solid #334155; border-radius: 0.75rem; padding: 1.5rem; margin-bottom: 1.5rem; }
+    .section h2 { font-size: 1.125rem; font-weight: 600; margin-bottom: 1rem; color: #f1f5f9; }
+    .form-group { margin-bottom: 1rem; }
+    label { display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.5rem; color: #cbd5e1; }
+    input, select {
+      width: 100%;
+      padding: 0.625rem;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 0.5rem;
+      color: #e2e8f0;
+      font-size: 0.875rem;
+      outline: none;
+      transition: border 0.2s;
+    }
+    input:focus, select:focus { border-color: #3b82f6; }
+    .btn {
+      padding: 0.625rem 1.25rem;
+      border: none;
+      border-radius: 0.5rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.2s;
+      margin-right: 0.5rem;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: #3b82f6; color: #fff; }
+    .btn-primary:hover:not(:disabled) { opacity: 0.9; }
+    .btn-danger { background: #ef4444; color: #fff; }
+    .btn-danger:hover:not(:disabled) { opacity: 0.9; }
+    .btn-secondary { background: #475569; color: #fff; }
+    .btn-secondary:hover:not(:disabled) { opacity: 0.9; }
+    .status {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-top: 0.5rem;
+    }
+    .status.running { background: #22c55e; color: #fff; }
+    .status.stopped { background: #64748b; color: #fff; }
+    .log {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 0.5rem;
+      padding: 0.75rem;
+      max-height: 200px;
+      overflow-y: auto;
+      font-size: 0.75rem;
+      font-family: 'Courier New', monospace;
+      color: #94a3b8;
+      margin-top: 1rem;
+    }
+    .log div { margin-bottom: 0.25rem; }
+    .alert {
+      padding: 0.75rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+    }
+    .alert-success { background: #22c55e20; border: 1px solid #22c55e; color: #86efac; }
+    .alert-error { background: #ef444420; border: 1px solid #ef4444; color: #fca5a5; }
+    .mode-toggle { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+    .mode-toggle button { flex: 1; }
+    .mode-toggle button.active { background: #3b82f6; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>KIRA Simulation Control</h1>
+    <p class="subtitle">Admin-only page for controlling live plant simulation across organizations</p>
+
+    <div id="alert"></div>
+
+    <div class="section">
+      <h2>Authentication</h2>
+      <div class="form-group">
+        <label for="email">Admin Email</label>
+        <input id="email" type="email" placeholder="admin@kira.example.com" value="demo@kira.example.com">
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input id="password" type="password" placeholder="••••••••" value="password123">
+      </div>
+      <button class="btn btn-primary" onclick="login()">Login</button>
+      <span id="authStatus"></span>
+    </div>
+
+    <div class="section">
+      <h2>Simulation Control</h2>
+      <div class="form-group">
+        <label for="mode">Maintenance Mode</label>
+        <div class="mode-toggle">
+          <button id="modeAuto" class="btn btn-secondary active" onclick="setMode('auto')">Automatic</button>
+          <button id="modeManual" class="btn btn-secondary" onclick="setMode('manual')">Manual</button>
+        </div>
+        <p style="font-size:0.75rem;color:#64748b;margin-top:0.5rem;">
+          Auto: work orders transition to in_progress automatically. Manual: stop at draft, assign manually.
+        </p>
+      </div>
+      <div class="form-group">
+        <label for="interval">Tick Interval (seconds)</label>
+        <input id="interval" type="number" min="1" max="60" value="10">
+      </div>
+      <button class="btn btn-primary" onclick="startSim()">Start Simulation</button>
+      <button class="btn btn-danger" onclick="stopSim()">Stop</button>
+      <span id="simStatus"></span>
+      <div class="log" id="simLog"></div>
+    </div>
+
+    <div class="section">
+      <h2>Organization Reset</h2>
+      <p style="font-size:0.875rem;color:#94a3b8;margin-bottom:1rem;">
+        Delete all maintenance work orders, compliance violations, and analytics. Equipment, documents, and team remain.
+      </p>
+      <button class="btn btn-danger" onclick="resetOrg()">Reset Organization Data</button>
+    </div>
+  </div>
+
+  <script>
+    const API = 'http://localhost:8000/api/v1';
+    let token = null;
+    let simInterval = null;
+    let simMode = 'auto'; // 'auto' | 'manual'
+    let repairs = {}; // equipment_id -> {wo, ticks}
+
+    function showAlert(msg, type = 'success') {
+      const el = document.getElementById('alert');
+      el.className = `alert alert-${type}`;
+      el.textContent = msg;
+      setTimeout(() => el.textContent = '', 5000);
+    }
+
+    function setMode(mode) {
+      simMode = mode;
+      document.getElementById('modeAuto').classList.toggle('active', mode === 'auto');
+      document.getElementById('modeManual').classList.toggle('active', mode === 'manual');
+    }
+
+    async function api(method, path, body) {
+      const res = await fetch(`${API}${path}`, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+      const text = await res.text();
+      return text ? JSON.parse(text) : {};
+    }
+
+    async function login() {
+      try {
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        const data = await api('POST', '/auth/login', { email, password });
+        token = data.tokens.access_token;
+        document.getElementById('authStatus').innerHTML =
+          `<span class="status running">Logged in as ${email}</span>`;
+        showAlert('Logged in successfully');
+      } catch (e) {
+        showAlert(e.message, 'error');
+      }
+    }
+
+    function log(msg) {
+      const el = document.getElementById('simLog');
+      const line = document.createElement('div');
+      line.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+      el.appendChild(line);
+      el.scrollTop = el.scrollHeight;
+    }
+
+    async function tick() {
+      try {
+        const equipment = (await api('GET', '/equipment?limit=200', null)).items;
+        const users = await api('GET', '/admin/users', null);
+        const engineers = users.filter(u => u.role === 'engineer' && u.is_active);
+        let events = [];
+
+        for (const eq of equipment) {
+          const eid = eq.id, tag = eq.tag, status = eq.status;
+
+          if (repairs[eid]) {
+            repairs[eid].ticks--;
+            if (repairs[eid].ticks <= 0) {
+              await api('POST', `/maintenance/work-orders/${repairs[eid].wo}/transition`, {
+                to_status: 'completed',
+                actual_minutes: Math.floor(Math.random() * 420) + 60,
+                final_cost: Math.floor(Math.random() * 18) * 5000 + 5000,
+              });
+              await api('PATCH', `/equipment/${eid}`, { status: 'operational' });
+              events.push(`${tag} repaired`);
+              delete repairs[eid];
+            }
+            continue;
+          }
+
+          if (status === 'operational' && Math.random() < 0.25) {
+            await api('PATCH', `/equipment/${eid}`, { status: 'degraded' });
+            events.push(`${tag} degraded`);
+          } else if (status === 'degraded' && Math.random() < 0.30) {
+            await api('PATCH', `/equipment/${eid}`, { status: 'offline' });
+            const wo = await api('POST', '/maintenance/work-orders', {
+              title: `Emergency repair ${tag}`,
+              maintenance_type: 'emergency',
+              priority: 'critical',
+              equipment_id: eid,
+            });
+
+            // Auto mode: advance to in_progress. Manual mode: stop at draft.
+            if (simMode === 'auto') {
+              const assignee = engineers[Math.floor(Math.random() * engineers.length)];
+              for (const s of ['pending_approval', 'approved', 'assigned', 'in_progress']) {
+                if (s === 'assigned' && assignee) {
+                  await api('POST', `/maintenance/work-orders/${wo.id}/assign`, { assigned_to: assignee.id });
+                }
+                await api('POST', `/maintenance/work-orders/${wo.id}/transition`, { to_status: s });
+              }
+              repairs[eid] = { wo: wo.id, ticks: 2 };
+            }
+            events.push(`${tag} FAILED -> ${wo.code}${simMode === 'manual' ? ' (manual)' : ''}`);
+          }
+        }
+
+        await api('POST', '/compliance/evaluate', null);
+        log(events.length ? events.join('; ') : 'tick (quiet)');
+      } catch (e) {
+        log(`ERROR: ${e.message}`);
+      }
+    }
+
+    function startSim() {
+      if (simInterval) return;
+      if (!token) return showAlert('Login first', 'error');
+      const interval = parseInt(document.getElementById('interval').value) * 1000;
+      simInterval = setInterval(tick, interval);
+      document.getElementById('simStatus').innerHTML = '<span class="status running">Running</span>';
+      log(`Simulation started (${simMode} mode, ${interval/1000}s ticks)`);
+      tick(); // immediate first tick
+    }
+
+    function stopSim() {
+      if (simInterval) {
+        clearInterval(simInterval);
+        simInterval = null;
+        document.getElementById('simStatus').innerHTML = '<span class="status stopped">Stopped</span>';
+        log('Simulation stopped');
+      }
+    }
+
+    async function resetOrg() {
+      if (!token) return showAlert('Login first', 'error');
+      if (!confirm('Delete all maintenance, compliance, and analytics data? Equipment, documents, and team will remain.')) return;
+      try {
+        const me = await api('GET', '/auth/me', null);
+        await api('DELETE', `/admin/organizations/${me.organization_id}/reset`, null);
+        showAlert('Organization data reset successfully');
+        log('Organization reset complete');
+      } catch (e) {
+        showAlert(e.message, 'error');
+      }
+    }
+  </script>
+</body>
+</html>

@@ -18,6 +18,7 @@ export interface Project {
   name: string;
   description: string | null;
   status: string;
+  member_ids: string[];
   created_at: string;
 }
 
@@ -33,8 +34,22 @@ export function useCreateEquipment() {
   const api = useApi();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (body: { tag: string; name: string; criticality?: string }) =>
-      api<Equipment>("/equipment", { method: "POST", body }),
+    mutationFn: (body: {
+      tag: string;
+      name: string;
+      equipment_type?: string;
+      status?: string;
+      criticality?: string;
+    }) => api<Equipment>("/equipment", { method: "POST", body }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["equipment"] }),
+  });
+}
+
+export function useDeleteEquipment() {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api<void>(`/equipment/${id}`, { method: "DELETE" }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["equipment"] }),
   });
 }
@@ -53,6 +68,25 @@ export function useCreateProject() {
   return useMutation({
     mutationFn: (body: { name: string; description?: string }) =>
       api<Project>("/projects", { method: "POST", body }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["projects"] }),
+  });
+}
+
+export function useUpdateProject() {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...body }: { id: string; status?: string; member_ids?: string[] }) =>
+      api<Project>(`/projects/${id}`, { method: "PATCH", body }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["projects"] }),
+  });
+}
+
+export function useDeleteProject() {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api<void>(`/projects/${id}`, { method: "DELETE" }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["projects"] }),
   });
 }

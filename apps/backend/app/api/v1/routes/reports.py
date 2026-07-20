@@ -20,7 +20,9 @@ class ReportRequest(BaseModel):
 
 
 def get_report_service(db: DbSession) -> ReportService:
-    return ReportService(AnalyticsService(db))
+    from app.api.deps import get_compliance_service
+
+    return ReportService(AnalyticsService(db), get_compliance_service(db))
 
 
 Reports = Annotated[ReportService, Depends(get_report_service)]

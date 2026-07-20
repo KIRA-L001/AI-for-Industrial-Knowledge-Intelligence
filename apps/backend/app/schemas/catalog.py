@@ -60,12 +60,14 @@ class ProjectCreate(BaseModel):
     name: str = Field(min_length=1, max_length=255)
     description: str | None = None
     status: ProjectStatus = ProjectStatus.PLANNING
+    member_ids: list[str] = Field(default_factory=list, max_length=100)
 
 
 class ProjectUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=255)
     description: str | None = None
     status: ProjectStatus | None = None
+    member_ids: list[str] | None = Field(default=None, max_length=100)
 
 
 class ProjectOut(BaseModel):
@@ -76,6 +78,7 @@ class ProjectOut(BaseModel):
     name: str
     description: str | None
     status: str
+    member_ids: list[str] = []
     created_at: datetime
 
 

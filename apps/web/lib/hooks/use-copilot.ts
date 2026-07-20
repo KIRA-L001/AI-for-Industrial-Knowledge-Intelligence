@@ -13,12 +13,18 @@ export interface Citation {
   score: number;
 }
 
-export interface ChatResponse {
-  agent: string;
+export interface KiraResponse {
   answer: string;
+  intent: string;
   confidence: number;
   confidence_label: string;
   citations: Citation[];
+  resources: string[];
+  verified: boolean;
+}
+
+export interface KiraStep {
+  step: string;
 }
 
 export interface AgentInfo {
@@ -31,6 +37,7 @@ export interface ChatTurn {
   content: string;
 }
 
+/** Deprecated: agents are now internal tools. Returns [] so the UI can drop the selector. */
 export function useAgents() {
   const api = useApi();
   return useQuery({
@@ -39,10 +46,23 @@ export function useAgents() {
   });
 }
 
+/** KIRA: single-assistant structured answer. */
+export function useKira() {
+  const api = useApi();
+  return useMutation({
+    mutationFn: (body: { message: string; history: ChatTurn[] }) =>
+      api<KiraResponse>("/chat/kira", { method: "POST", body }),
+  });
+}
+
+/** Legacy single-agent chat (deprecated). */
 export function useChat() {
   const api = useApi();
   return useMutation({
     mutationFn: (body: { message: string; agent?: string | null; history: ChatTurn[] }) =>
-      api<ChatResponse>("/chat", { method: "POST", body }),
+      api<{ agent: string; answer: string; confidence: number; confidence_label: string; citations: Citation[] }>(
+        "/chat",
+        { method: "POST", body },
+      ),
   });
 }

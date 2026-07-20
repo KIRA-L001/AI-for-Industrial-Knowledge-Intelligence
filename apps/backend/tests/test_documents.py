@@ -31,7 +31,9 @@ def test_upload_pdf_creates_document_in_uploaded_state(client: TestClient) -> No
     assert resp.status_code == 201, resp.text
     body = resp.json()
     assert body["filename"] == "manual.pdf"
-    assert body["status"] == "uploaded"
+    # Extraction runs inline on upload; a fake/unparseable PDF lands in `failed`.
+    assert body["status"] in ("extracted", "failed")
+    assert body["visibility"] == "public"  # lead/owner upload → org-wide
     assert body["size_bytes"] > 0
 
 
@@ -63,7 +65,8 @@ def test_list_get_download_delete(client: TestClient) -> None:
 
     dl = client.get(f"/api/v1/documents/{doc_id}/download", headers=_auth(token))
     assert dl.status_code == 200
-    assert dl.json()["url"].startswith("memory://")
+    assert dl.content == b"a,b,c\n1,2,3"  # streamed bytes, not a URL
+    assert "attachment" in dl.headers["content-disposition"]
 
     assert client.delete(f"/api/v1/documents/{doc_id}", headers=_auth(token)).status_code == 204
     assert client.get(f"/api/v1/documents/{doc_id}", headers=_auth(token)).status_code == 404

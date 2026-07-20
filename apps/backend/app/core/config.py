@@ -4,16 +4,32 @@ Single typed settings object (`get_settings`) used across the app via DI.
 """
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# Resolve the repository-root .env regardless of the process working directory.
+# config.py lives at <repo>/apps/backend/app/core/config.py (five levels deep),
+# but in the Docker image the backend is copied to /app, so it is only three
+# levels deep. Walk up until we find a ".env" or run out of parents, so this
+# works both locally and in the container.
+def _find_repo_root(start: Path) -> Path:
+    for parent in [start, *start.parents]:
+        if (parent / ".env").is_file():
+            return parent
+    return start
+
+
+_REPO_ROOT = _find_repo_root(Path(__file__).resolve())
+_ENV_FILES = (str(_REPO_ROOT / ".env"), ".env")
 
 
 class Settings(BaseSettings):
     """Strongly-typed application settings sourced from the environment / .env."""
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=_ENV_FILES,
         env_file_encoding="utf-8",
         extra="ignore",
         case_sensitive=False,
@@ -69,13 +85,20 @@ class Settings(BaseSettings):
     minio_secure: bool = False
 
     # --- AI / LLM ---
-    llm_provider: Literal["anthropic", "openai", "ollama", "none"] = "none"
+    llm_provider: Literal["anthropic", "openai", "ollama", "groq", "none", "stub"] = "stub"
     llm_model: str = ""
     llm_api_key: str = ""
     llm_base_url: str = ""
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     embedding_dim: int = 384
     reranker_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+
+    # --- Live web search (KIRA external research tool) ---
+    # Optional DuckDuckGo HTML scrape (no key required). Falls back gracefully to
+    # an empty result when offline. Set a proxy/keyed provider here later.
+    web_search_enabled: bool = True
+    web_search_max_results: int = 5
+    web_search_timeout: float = 10.0
 
     @property
     def sqlalchemy_database_uri(self) -> str:

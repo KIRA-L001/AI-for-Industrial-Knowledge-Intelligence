@@ -49,7 +49,7 @@ curl -s -o /dev/null -w "  %{http_code} project\n" -X POST "$API/projects" "${AU
 
 echo "→ Uploading + processing documents"
 cd "$DIR"  # use relative paths so curl -F opens files reliably on Windows
-for f in maintenance_records.csv incident_reports.csv compliance_register.csv inspection_log.csv equipment_register.csv; do
+for f in maintenance_records.csv compliance_register.csv inspection_log.csv equipment_register.csv; do
   echo "  • $f"
   doc=$(curl -s -X POST "$API/documents/upload" "${AUTH[@]}" -F "file=@$f;type=text/csv")
   id=$(echo "$doc" | json_field id)

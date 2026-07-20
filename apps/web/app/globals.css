@@ -4,44 +4,57 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
+    --background: 210 40% 98%;
     --foreground: 222 47% 11%;
     --card: 0 0% 100%;
     --card-foreground: 222 47% 11%;
-    --primary: 221 83% 53%;
+    --primary: 221 83% 45%;
     --primary-foreground: 210 40% 98%;
     --secondary: 210 40% 96%;
     --secondary-foreground: 222 47% 11%;
     --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;
-    --accent: 210 40% 96%;
+    --muted-foreground: 215 16% 42%;
+    --accent: 210 40% 94%;
     --accent-foreground: 222 47% 11%;
-    --destructive: 0 84% 60%;
+    --destructive: 0 84% 55%;
     --destructive-foreground: 210 40% 98%;
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
+    --success: 158 74% 34%;
+    --warning: 32 95% 44%;
+    --border: 214 32% 89%;
+    --input: 214 32% 89%;
     --ring: 221 83% 53%;
-    --radius: 0.6rem;
+    --radius: 0.75rem;
+
+    /* Elevation scale — soft, layered, cool-tinted (not flat AI-gray) */
+    --shadow-sm: 0 1px 2px 0 hsl(222 47% 11% / 0.04), 0 1px 3px 0 hsl(222 47% 11% / 0.06);
+    --shadow-md: 0 2px 4px -1px hsl(222 47% 11% / 0.05), 0 8px 16px -4px hsl(222 47% 11% / 0.08);
+    --shadow-lg: 0 4px 8px -2px hsl(222 47% 11% / 0.06), 0 16px 32px -8px hsl(222 47% 11% / 0.12);
   }
 
   .dark {
-    --background: 222 47% 6%;
+    --background: 222 47% 5%;
     --foreground: 210 40% 98%;
-    --card: 222 47% 8%;
+    --card: 222 44% 8%;
     --card-foreground: 210 40% 98%;
     --primary: 217 91% 60%;
     --primary-foreground: 222 47% 8%;
-    --secondary: 217 33% 17%;
+    --secondary: 217 33% 15%;
     --secondary-foreground: 210 40% 98%;
-    --muted: 217 33% 15%;
-    --muted-foreground: 215 20% 65%;
-    --accent: 217 33% 17%;
+    --muted: 217 33% 13%;
+    --muted-foreground: 215 20% 62%;
+    --accent: 217 33% 16%;
     --accent-foreground: 210 40% 98%;
-    --destructive: 0 63% 50%;
+    --destructive: 0 72% 55%;
     --destructive-foreground: 210 40% 98%;
-    --border: 217 33% 18%;
-    --input: 217 33% 18%;
-    --ring: 224 76% 60%;
+    --success: 158 64% 45%;
+    --warning: 32 95% 55%;
+    --border: 217 33% 16%;
+    --input: 217 33% 16%;
+    --ring: 224 76% 62%;
+
+    --shadow-sm: 0 1px 2px 0 hsl(0 0% 0% / 0.30), 0 1px 3px 0 hsl(0 0% 0% / 0.36);
+    --shadow-md: 0 2px 4px -1px hsl(0 0% 0% / 0.35), 0 8px 20px -4px hsl(0 0% 0% / 0.45);
+    --shadow-lg: 0 4px 8px -2px hsl(0 0% 0% / 0.40), 0 20px 40px -8px hsl(0 0% 0% / 0.55);
   }
 }
 
@@ -51,7 +64,13 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
-    font-feature-settings: "rlig" 1, "calt" 1;
+    font-feature-settings: "rlig" 1, "calt" 1, "ss01" 1, "cv05" 1;
+  }
+  /* Tabular figures for all metrics/data — numbers align in columns */
+  .tabular-nums,
+  [data-metric] {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
   }
 }
 
@@ -92,6 +111,20 @@
     box-shadow:
       0 0 0 1px hsl(var(--border)),
       0 20px 60px -20px hsl(217 91% 60% / 0.35);
+  }
+  /* Elevation utilities backed by the token scale */
+  .shadow-card { box-shadow: var(--shadow-sm); }
+  .shadow-card-md { box-shadow: var(--shadow-md); }
+  .shadow-card-lg { box-shadow: var(--shadow-lg); }
+  /* Subtle top-edge sheen on cards for depth (very low opacity) */
+  .surface {
+    background:
+      linear-gradient(180deg, hsl(var(--card-foreground) / 0.015), transparent 90px),
+      hsl(var(--card));
+  }
+  /* Thin accent bar used on section headers / active states */
+  .rule-accent {
+    background: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--warning)));
   }
 }
 

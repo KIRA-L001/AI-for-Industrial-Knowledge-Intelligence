@@ -41,7 +41,8 @@ def test_process_extracts_pages_and_sets_status(client: TestClient) -> None:
         files={"file": ("rows.csv", b"tag,desc\nP-101,Pump", "text/csv")},
     )
     doc_id = up.json()["id"]
-    assert up.json()["status"] == "uploaded"
+    # Extraction now runs inline on upload.
+    assert up.json()["status"] == "extracted"
 
     processed = client.post(f"/api/v1/documents/{doc_id}/process", headers=auth)
     assert processed.status_code == 200, processed.text

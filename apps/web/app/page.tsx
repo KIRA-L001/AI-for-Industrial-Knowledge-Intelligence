@@ -55,12 +55,12 @@ const PIPELINE = [
   { icon: ScanLine, label: "Ingest & OCR", note: "PDF · DOCX · XLSX · P&ID" },
   { icon: GitBranch, label: "Extract & Graph", note: "entities · relationships" },
   { icon: Boxes, label: "Embed & Index", note: "hybrid vector + keyword" },
-  { icon: Sparkles, label: "Agents Answer", note: "cited · confidence-scored" },
+  { icon: Sparkles, label: "KIRA Answers", note: "cited · confidence-scored" },
 ];
 
 const METRICS = [
-  { value: "6", label: "Specialized AI agents" },
-  { value: "5", label: "Data engines unified" },
+  { value: "1", label: "Unified AI assistant" },
+  { value: "9", label: "Internal tools orchestrated" },
   { value: "100%", label: "Answers cited" },
   { value: "<1s", label: "To first token" },
 ];
@@ -273,15 +273,16 @@ export default function LandingPage() {
             viewport={{ once: true, margin: "-80px" }}
             variants={fadeUp}
           >
-            <span className="text-sm font-medium text-primary">AI Copilot</span>
+            <span className="text-sm font-medium text-primary">KIRA</span>
             <h2 className="mt-3 text-balance text-4xl font-semibold tracking-tight">
-              Six specialized agents, one grounded answer
+              One assistant, intelligently orchestrated
             </h2>
             <p className="mt-4 text-pretty text-muted-foreground">
-              A planner routes each question to the right expert — Knowledge, Maintenance,
-              Compliance, RCA, Document Intelligence, or Lessons Learned. Hybrid retrieval pulls the
-              evidence; a cross-encoder reranks it; the answer ships with citations and a confidence
-              score. No hallucinated facts. No answer without a source.
+              KIRA understands your intent and silently chooses the right tools — document search,
+              the knowledge graph, equipment and maintenance data, compliance checks, analytics, or
+              live web search. Hybrid retrieval pulls the evidence; a cross-encoder reranks it; the
+              answer ships with citations and a confidence score. No agent to pick. No hallucinated
+              facts. No answer without a source when one exists.
             </p>
             <ul className="mt-6 space-y-3 text-sm">
               {[
@@ -432,7 +433,7 @@ function ProductPreview() {
           <div className="max-w-[92%] rounded-2xl rounded-tl-sm border border-border/70 bg-background/40 p-4 text-sm">
             <div className="mb-2 flex items-center gap-2 text-xs text-muted-foreground">
               <span className="rounded-md bg-primary/15 px-2 py-0.5 font-medium text-primary">
-                RCA Agent
+                KIRA
               </span>
               <span className="ml-auto inline-flex items-center gap-1 rounded-md border border-green-500/30 bg-green-500/10 px-2 py-0.5 text-green-400">
                 <Gauge className="h-3 w-3" /> High confidence
@@ -475,17 +476,17 @@ function ChatPreview() {
   return (
     <div className="space-y-3 text-left text-sm">
       {[
-        { agent: "Compliance", q: "Are we compliant with OISD and PESO?", a: "1 open gap: PSV-4501 testing overdue by 30 days vs API 526." },
-        { agent: "Maintenance", q: "What's next for compressor C-200?", a: "Restore overhaul interval; add continuous thrust monitoring." },
+        { tag: "🛡 Compliance", q: "Are we compliant with OISD and PESO?", a: "1 open gap: PSV-4501 testing overdue by 30 days vs API 526." },
+        { tag: "🔧 Maintenance", q: "What's next for compressor C-200?", a: "Restore overhaul interval; add continuous thrust monitoring." },
       ].map((t) => (
-        <div key={t.agent} className="rounded-xl border border-border/70 bg-background/40 p-4">
+        <div key={t.tag} className="rounded-xl border border-border/70 bg-background/40 p-4">
           <div className="text-xs text-muted-foreground">{t.q}</div>
           <div className="mt-2 flex items-center gap-2">
             <span className="rounded-md bg-primary/15 px-2 py-0.5 text-xs font-medium text-primary">
-              {t.agent}
+              {t.tag}
             </span>
             <span className="h-1 w-1 rounded-full bg-muted-foreground/50" />
-            <span className="text-xs text-muted-foreground">cited · scored</span>
+            <span className="text-xs text-muted-foreground">KIRA · cited · scored</span>
           </div>
           <p className="mt-2 text-foreground/90">{t.a}</p>
         </div>

@@ -69,27 +69,41 @@ AGENTS: dict[str, AgentSpec] = {
 }
 
 # Intent keywords → agent key (first match wins; order matters).
+# Covers the original six plus the extended AI-OS agents (see agents/catalog.py).
 _ROUTING: list[tuple[str, tuple[str, ...]]] = [
     ("rca", ("root cause", "why did", "failure analysis", "incident", "rca")),
-    ("maintenance", ("maintenance", "repair", "predict", "failure", "breakdown", "spare")),
-    (
-        "compliance",
-        ("compliance", "oisd", "peso", "factory act", "audit", "regulation", "standard"),
-    ),
-    ("lessons", ("lessons", "recurring", "pattern", "improve", "best practice")),
+    ("recommendation", ("recommend", "next best", "should i", "prioritize", "optimize cost")),
+    ("report", ("report", "executive summary", "generate a summary", "export")),
+    ("analytics", ("kpi", "trend", "statistics", "how many", "average", "metric")),
+    ("compliance",
+     ("compliance", "oisd", "peso", "factory act", "audit", "regulation", "standard")),
+    ("maintenance", ("maintenance", "repair", "predict", "breakdown", "spare", "work order")),
+    ("graph", ("relationship", "related to", "connected", "depends on", "dependency", "impact of")),
+    ("equipment", ("equipment", "asset", "specification", " spec", "status of",
+                   "pump", "motor", "valve", "compressor", "turbine")),
+    ("lessons", ("lessons", "recurring", "best practice")),
     ("document", ("summarize", "summary", "classify", "what does this document", "metadata")),
 ]
 
 
 class Planner:
-    """Routes a query to the most appropriate agent via keyword intent matching."""
+    """Routes a query to the most appropriate agent via keyword intent matching.
 
-    def plan(self, query: str) -> AgentSpec:
+    Returns an agent *key* (resolved to a spec by the Manager via the full
+    catalog), so it can route to agents defined outside this module.
+    """
+
+    def plan_key(self, query: str) -> str:
         q = query.lower()
         for agent_key, keywords in _ROUTING:
             if any(kw in q for kw in keywords):
-                return AGENTS[agent_key]
-        return KNOWLEDGE
+                return agent_key
+        return KNOWLEDGE.key
+
+    def plan(self, query: str) -> AgentSpec:
+        """Back-compat: resolve to a base AgentSpec (original six only)."""
+        key = self.plan_key(query)
+        return AGENTS.get(key, KNOWLEDGE)
 
 
 def get_agent(key: str) -> AgentSpec | None:

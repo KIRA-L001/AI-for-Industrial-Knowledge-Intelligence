@@ -36,3 +36,63 @@ class ChatResponse(BaseModel):
 class AgentInfo(BaseModel):
     key: str
     title: str
+
+
+class AgenticMetrics(BaseModel):
+    citation_count: int
+    citation_accuracy: float
+    context_relevance: float
+    grounding: float
+    tool_success_rate: float
+    latency_ms: float
+
+
+class AgenticResponse(BaseModel):
+    """Explainable multi-agent response."""
+
+    agent: str
+    answer: str
+    confidence: float
+    confidence_label: str
+    citations: list[ChatCitation]
+    reasoning: list[str]
+    tools_used: list[str]
+    verified: bool
+    metrics: AgenticMetrics | None = None
+
+
+class KiraResponse(BaseModel):
+    """Single-assistant KIRA response (no user-facing agent)."""
+
+    answer: str
+    intent: str
+    confidence: float
+    confidence_label: str
+    citations: list[ChatCitation]
+    resources: list[str] = []   # UI chips, e.g. ["Documents", "Web"]
+    verified: bool = True
+
+
+class KiraStep(BaseModel):
+    """One progressive thinking step streamed before the answer (UI only)."""
+
+    type: str = "step"
+    step: str
+
+
+class KiraAnswerChunk(BaseModel):
+    """A streamed answer token."""
+
+    type: str = "answer"
+    token: str
+
+
+class KiraMeta(BaseModel):
+    """Final metadata emitted after the answer stream (resources, citations, confidence)."""
+
+    type: str = "meta"
+    intent: str
+    confidence: float
+    confidence_label: str
+    resources: list[str] = []
+    citations: list[ChatCitation] = []

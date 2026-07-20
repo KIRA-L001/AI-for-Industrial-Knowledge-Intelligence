@@ -1,9 +1,27 @@
-tag,name,equipment_type,manufacturer,model,criticality,status,standard
-P-101,Crude Feed Pump,Centrifugal Pump,Sulzer,OHH-200,critical,operational,API 610
-P-102,Crude Feed Pump (Standby),Centrifugal Pump,Sulzer,OHH-200,high,operational,API 610
-C-200,Recycle Gas Compressor,Centrifugal Compressor,Siemens,STC-GV,critical,operational,API 617
-V-2003,Knockout Drum,Pressure Vessel,L&T,KOD-2003,high,operational,OISD-STD-130
-E-310,Crude Preheat Exchanger,Shell & Tube Exchanger,Alfa Laval,STX-310,medium,operational,TEMA
-PSV-4501,Pressure Safety Valve,Relief Valve,Anderson Greenwood,93B,critical,operational,API 526
-T-500,Atmospheric Distillation Column,Column,Technip,ADU-500,critical,operational,OISD-STD-105
-B-700,Fired Heater,Process Heater,Thermax,FH-700,critical,maintenance,API 560
+tag,name,equipment_type,manufacturer,criticality,status,standard
+AG-1200,Agitator Tank 1,Agitator,Ekato,medium,operational,OISD-STD-105
+AG-1201,Agitator Tank 2,Agitator,Ekato,medium,operational,OISD-STD-105
+B-1000,Boiler Unit,Boiler,Thermax,medium,operational,IS 2825
+C-200,Recycle Gas Compressor,Centrifugal Compressor,Elliott,critical,operational,API 617
+C-201,Booster Compressor,Reciprocating Compressor,Dresser-Rand,medium,operational,API 618
+CL-1100,Cooling Tower,Cooling Tower,Paharpur,medium,operational,IS 8188
+F-900,Filtration System A,Filter,Pall,medium,operational,OISD-STD-105
+F-901,Filtration System B,Filter,Pall,medium,operational,OISD-STD-105
+HX-301,Shell & Tube Heat Exchanger,Heat Exchanger,Alfa Laval,medium,operational,ASME VIII
+HX-302,Plate Heat Exchanger,Heat Exchanger,Alfa Laval,medium,operational,ASME VIII
+M-600,Primary Motor 1,Induction Motor,ABB,medium,operational,IS 12615
+M-601,Primary Motor 2,Induction Motor,ABB,medium,operational,IS 12615
+M-602,Primary Motor 3,Induction Motor,ABB,medium,operational,IS 12615
+P-101,Crude Feed Pump,Centrifugal Pump,Sulzer,critical,operational,API 610
+P-102,Backup Feed Pump,Centrifugal Pump,Sulzer,medium,operational,API 610
+P-103,Transfer Pump,Gear Pump,Tushaco,medium,operational,API 676
+PSV-4501,Pressure Safety Valve,Relief Valve,Crosby,critical,operational,API 526
+S-800,Separator Unit,Separator,FMC,medium,operational,OISD-STD-105
+T-500,Atmospheric Distillation Column,Column,Godrej,critical,operational,OISD-STD-130
+T-501,Absorption Tower,Column,Godrej,medium,operational,OISD-STD-130
+V-2003,Knockout Drum,Pressure Vessel,L&T,high,operational,ASME VIII
+V-400,Pressure Vessel A,Pressure Vessel,L&T,medium,operational,ASME VIII
+V-401,Pressure Vessel B,Pressure Vessel,L&T,medium,operational,ASME VIII
+V-700,Control Valve 1,Control Valve,Fisher,medium,operational,IS 10189
+V-701,Control Valve 2,Control Valve,Fisher,medium,operational,IS 10189
+V-702,Control Valve 3,Control Valve,Fisher,medium,operational,IS 10189

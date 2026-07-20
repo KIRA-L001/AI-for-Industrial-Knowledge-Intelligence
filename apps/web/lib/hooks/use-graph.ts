@@ -30,6 +30,14 @@ export function useGraph() {
   });
 }
 
+/** Fetch a node's neighborhood on demand (click-to-expand). */
+export function useGraphNeighbors() {
+  const api = useApi();
+  return useMutation({
+    mutationFn: (entityId: string) => api<GraphView>(`/graph/node/${entityId}?depth=1`),
+  });
+}
+
 export function useSyncGraph() {
   const api = useApi();
   const qc = useQueryClient();

@@ -35,3 +35,9 @@ class Document(UUIDMixin, OrgScopedMixin, TimestampMixin, Base):
     project_id: Mapped[uuid.UUID | None] = mapped_column(
         GUID(), ForeignKey("projects.id", ondelete="SET NULL"), nullable=True, index=True
     )
+
+    # public = uploaded by a lead (org-wide); private = uploaded by an engineer.
+    visibility: Mapped[str] = mapped_column(String(16), nullable=False, default="public")
+    uploaded_by: Mapped[uuid.UUID | None] = mapped_column(
+        GUID(), ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )

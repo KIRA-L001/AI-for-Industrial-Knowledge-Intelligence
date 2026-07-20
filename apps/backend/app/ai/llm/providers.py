@@ -3,13 +3,12 @@
 from __future__ import annotations
 
 from collections.abc import AsyncIterator
-from functools import lru_cache
 
 from app.ai.llm.base import LLMProvider, Message
 from app.core.config import get_settings
 
 
-class StubLLM:
+class StubLLM(LLMProvider):
     """Deterministic, offline provider used when no real LLM is configured.
 
     Produces a grounded, citation-referencing answer by extracting the context
@@ -49,7 +48,7 @@ class StubLLM:
             yield token + " "
 
 
-class AnthropicLLM:
+class AnthropicLLM(LLMProvider):
     """Anthropic Claude provider (production)."""
 
     name = "anthropic"
@@ -88,7 +87,7 @@ class AnthropicLLM:
                 yield text
 
 
-class OpenAILLM:
+class OpenAILLM(LLMProvider):
     """OpenAI provider (production)."""
 
     name = "openai"
@@ -122,7 +121,7 @@ class OpenAILLM:
                 yield delta
 
 
-class OllamaLLM:
+class OllamaLLM(LLMProvider):
     """Local Ollama provider (production, on-prem)."""
 
     name = "ollama"
@@ -151,17 +150,29 @@ class OllamaLLM:
         yield await self.complete(messages, max_tokens=max_tokens)
 
 
-@lru_cache
-def get_llm() -> LLMProvider:
-    """Return the configured LLM provider, defaulting to the offline stub."""
-    settings = get_settings()
-    provider = settings.llm_provider
+def get_llm(settings=None) -> LLMProvider:
+    """Return the configured LLM provider, defaulting to the offline stub.
+
+    Pass an explicit ``settings`` object (or settings-like namespace) to override
+    the resolved configuration without mutating global state — used by tests.
+    """
+    if settings is None:
+        settings = get_settings()
+    provider = getattr(settings, "llm_provider", "stub")
     try:
+        if provider in ("none", "stub"):
+            return StubLLM()
         if provider == "anthropic" and settings.llm_api_key:
             return AnthropicLLM(settings.llm_model or "claude-opus-4-8", settings.llm_api_key)
         if provider == "openai" and settings.llm_api_key:
             return OpenAILLM(
                 settings.llm_model or "gpt-4o", settings.llm_api_key, settings.llm_base_url
+            )
+        if provider == "groq" and settings.llm_api_key:
+            return OpenAILLM(
+                settings.llm_model or "llama-3.3-70b-versatile",
+                settings.llm_api_key,
+                settings.llm_base_url or "https://api.groq.com/openai/v1",
             )
         if provider == "ollama":
             return OllamaLLM(

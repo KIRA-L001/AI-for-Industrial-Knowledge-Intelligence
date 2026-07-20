@@ -17,6 +17,8 @@ class DocumentOut(BaseModel):
     content_type: str
     size_bytes: int
     status: str
+    visibility: str
+    uploaded_by: uuid.UUID | None
     page_count: int | None
     project_id: uuid.UUID | None
     error_message: str | None
