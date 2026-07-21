@@ -14,7 +14,7 @@
 
 set -euo pipefail
 
-REPO_URL="https://github.com/YOUR_ORG/kira.git"
+REPO_URL="https://github.com/KIRA-L001/AI-for-Industrial-Knowledge-Intelligence.git"
 DEPLOY_DIR="${HOME}/kira"
 ENV_FILE="${DEPLOY_DIR}/.env.prod"
 

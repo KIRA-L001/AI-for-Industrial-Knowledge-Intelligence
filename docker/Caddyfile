@@ -8,9 +8,7 @@
 # ─────────────────────────────────────────────────────────────
 
 {$DOMAIN:localhost} {
-    # Remove `tls internal` in real production so Caddy fetches
-    # real Let's Encrypt certificates automatically.
-    tls internal
+    # Caddy auto-provisions Let's Encrypt certificates for the domain.
 
     # ── API reverse-proxy ────────────────────────────────────
     # Pass /api/* through as-is — the backend expects the
