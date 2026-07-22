@@ -51,6 +51,7 @@ Try the app directly — no setup required:
 |---|---|
 | **Live site** | [straining-crumpet-handset.ngrok-free.dev](https://straining-crumpet-handset.ngrok-free.dev) |
 | **Demo account** | `demo@kira.example.com` / `password-password123` |
+| **Simulation** | [straining-crumpet-handset.ngrok-free.dev/sim-control.html](https://straining-crumpet-handset.ngrok-free.dev/sim-control.html) — drive a live plant simulation |
 
 ---
 
