@@ -1,18 +1,14 @@
 # ─────────────────────────────────────────────────────────────
-# KIRA — Caddy reverse proxy (production)
+# KIRA — Caddy reverse proxy (production behind ngrok)
 # ─────────────────────────────────────────────────────────────
-# Auto-HTTPS via Let's Encrypt using the DOMAIN env var set in
-# docker-compose.prod.yml. Remove the `tls internal` line below
-# if you want real certs (default). `tls internal` is useful for
-# testing behind a NAT / without a public DNS record.
-# ─────────────────────────────────────────────────────────────
+# ngrok terminates TLS upstream, so Caddy only serves HTTP.
 
-{$DOMAIN:localhost} {
-    # Caddy auto-provisions Let's Encrypt certificates for the domain.
+{
+    auto_https off
+}
 
+:80 {
     # ── API reverse-proxy ────────────────────────────────────
-    # Pass /api/* through as-is — the backend expects the
-    # /api/v1 prefix on all routes.
     handle /api/* {
         reverse_proxy backend:8000
     }

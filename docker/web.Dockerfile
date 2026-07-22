@@ -12,7 +12,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY apps/web/ ./
 # Baked at build time. Unset → relative "/api/v1" (prod, same-origin behind Caddy).
 # Local dev passes http://localhost:8000/api/v1 via compose build args.
-ARG NEXT_PUBLIC_API_BASE_URL
+ARG NEXT_PUBLIC_API_BASE_URL=/api/v1
 ENV NEXT_PUBLIC_API_BASE_URL=$NEXT_PUBLIC_API_BASE_URL
 RUN npm run build
 

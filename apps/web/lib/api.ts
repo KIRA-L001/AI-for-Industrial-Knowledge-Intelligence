@@ -10,7 +10,7 @@
 // "/api/v1" works on any domain — no rebuild per host. Local dev overrides
 // via NEXT_PUBLIC_API_BASE_URL (see docker-compose.yml).
 export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ?? "/api/v1";
+  process.env.NEXT_PUBLIC_API_BASE_URL || "/api/v1";
 
 export interface ApiErrorBody {
   code: string;

@@ -100,7 +100,7 @@
       </div>
       <div class="form-group">
         <label for="password">Password</label>
-        <input id="password" type="password" placeholder="••••••••" value="password123">
+        <input id="password" type="password" placeholder="••••••••" value="password-password123">
       </div>
       <button class="btn btn-primary" onclick="login()">Login</button>
       <span id="authStatus"></span>
@@ -138,7 +138,7 @@
   </div>
 
   <script>
-    const API = 'http://localhost:8000/api/v1';
+    const API = '/api/v1';
     let token = null;
     let simInterval = null;
     let simMode = 'auto'; // 'auto' | 'manual'
